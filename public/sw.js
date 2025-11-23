@@ -1,22 +1,8 @@
-const CACHE_NAME = 'obsidian-clone-v1';
-const RUNTIME_CACHE = 'obsidian-runtime-v1';
+const CACHE_NAME = 'obsidian-clone-v2';
+const RUNTIME_CACHE = 'obsidian-runtime-v2';
 
-// Assets to cache on install
-const PRECACHE_ASSETS = [
-  '/',
-  '/login',
-  '/signup',
-  '/settings',
-  '/offline',
-];
-
-// Install event - cache assets
+// Install event - skip waiting to activate immediately
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
-    })
-  );
   self.skipWaiting();
 });
 
@@ -31,9 +17,11 @@ self.addEventListener('activate', (event) => {
           })
           .map((name) => caches.delete(name))
       );
+    }).then(() => {
+      // Claim all clients immediately
+      return self.clients.claim();
     })
   );
-  self.clients.claim();
 });
 
 // Fetch event - serve from cache, fallback to network
@@ -46,7 +34,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Skip API routes and external requests
+  // Skip API routes, auth routes, and external requests
   if (
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/auth') ||
@@ -55,48 +43,58 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For navigation requests, try network first, then cache
-  if (request.mode === 'navigate') {
+  // NEVER cache HTML pages - always fetch from network to ensure fresh auth state
+  if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { credentials: 'include' })
         .then((response) => {
-          // Clone the response
-          const responseToCache = response.clone();
-          caches.open(RUNTIME_CACHE).then((cache) => {
-            cache.put(request, responseToCache);
-          });
+          // Don't cache HTML - always fetch fresh
           return response;
         })
         .catch(() => {
-          return caches.match(request).then((response) => {
+          // Only serve offline page if network fails
+          return caches.match('/offline').then((response) => {
             if (response) {
               return response;
             }
-            // Return offline page if available
-            return caches.match('/offline');
+            // Return a basic offline response
+            return new Response('You are offline', {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'text/html' },
+            });
           });
         })
     );
-  } else {
-    // For other requests, try cache first, then network
+    return;
+  }
+
+  // For static assets (JS, CSS, images), use cache-first strategy
+  const isStaticAsset =
+    url.pathname.startsWith('/_next/static') ||
+    url.pathname.match(/\.(js|css|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot)$/);
+
+  if (isStaticAsset) {
     event.respondWith(
       caches.match(request).then((response) => {
         if (response) {
           return response;
         }
         return fetch(request).then((response) => {
-          // Don't cache if not a valid response
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
+          // Only cache successful responses
+          if (response && response.status === 200 && response.type === 'basic') {
+            const responseToCache = response.clone();
+            caches.open(RUNTIME_CACHE).then((cache) => {
+              cache.put(request, responseToCache);
+            });
           }
-          const responseToCache = response.clone();
-          caches.open(RUNTIME_CACHE).then((cache) => {
-            cache.put(request, responseToCache);
-          });
           return response;
         });
       })
     );
+  } else {
+    // For other requests, always fetch from network (don't cache)
+    event.respondWith(fetch(request, { credentials: 'include' }));
   }
 });
 
