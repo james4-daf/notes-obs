@@ -1,6 +1,7 @@
 'use client';
 
 import { Editor } from '@/components/editor/Editor';
+import { useTabs } from '@/contexts/TabsContext';
 import { localDB, type Folder } from '@/lib/local-db';
 import { noteCache } from '@/lib/note-cache';
 import { createClient } from '@/lib/supabase-client';
@@ -26,9 +27,11 @@ export default function NotePageClient({ note }: NotePageClientProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [hasBeenCreated, setHasBeenCreated] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const supabase = createClient();
+  const { openTab } = useTabs();
 
   // Check if this is a new note (empty title and content)
   const isNewNote = !note.title && !note.content;
@@ -40,6 +43,8 @@ export default function NotePageClient({ note }: NotePageClientProps) {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) return;
+
+      setUserId(user.id);
 
       const [allFolders, localNote] = await Promise.all([
         localDB.getAllFolders(user.id),
@@ -78,7 +83,11 @@ export default function NotePageClient({ note }: NotePageClientProps) {
     if (note.title || note.content) {
       setHasBeenCreated(true);
     }
-  }, [note.id, note.content, note.title]);
+    // Update tab title (only if title changed to avoid unnecessary updates)
+    if (note.title) {
+      openTab(note.id, note.title);
+    }
+  }, [note.id, note.content, note.title, openTab]);
 
   // Auto-focus title input for new notes
   useEffect(() => {
@@ -164,6 +173,8 @@ export default function NotePageClient({ note }: NotePageClientProps) {
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newTitle = e.target.value;
     setTitle(newTitle);
+    // Update tab title immediately
+    openTab(note.id, newTitle || null);
     saveNote(content, newTitle);
   };
 
@@ -267,7 +278,16 @@ export default function NotePageClient({ note }: NotePageClientProps) {
         </div>
       </div>
       <div className="flex-1 overflow-hidden">
-        <Editor initialContent={content} onChange={handleContentChange} />
+        <Editor
+          initialContent={content}
+          onChange={handleContentChange}
+          onWikilinkClick={async (noteId: string) => {
+            // Look up note title
+            const linkedNote = await noteCache.getOrLoad(noteId);
+            openTab(noteId, linkedNote?.title || null);
+          }}
+          userId={userId || undefined}
+        />
       </div>
     </div>
   );

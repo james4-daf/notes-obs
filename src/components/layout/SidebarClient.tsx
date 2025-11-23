@@ -1,11 +1,13 @@
 'use client';
 
+import { useTabs } from '@/contexts/TabsContext';
 import { localDB, type Folder, type Note } from '@/lib/local-db';
 import { noteCache } from '@/lib/note-cache';
 import { createClient } from '@/lib/supabase-client';
 import { syncManager } from '@/lib/sync-manager';
 import {
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   FileText,
   Folder as FolderIcon,
@@ -41,11 +43,26 @@ export function SidebarClient() {
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
   const supabase = useMemo(() => createClient(), []);
+  const { openTab } = useTabs();
+
+  // Load minimized state from localStorage
+  const [isMinimized, setIsMinimized] = useState(false);
 
   // Set mounted after client hydration to prevent SSR mismatch
   useEffect(() => {
     setMounted(true);
+    // Load minimized state from localStorage
+    const savedMinimized = localStorage.getItem('sidebar-minimized');
+    if (savedMinimized === 'true') {
+      setIsMinimized(true);
+    }
   }, []);
+
+  const toggleMinimize = () => {
+    const newMinimized = !isMinimized;
+    setIsMinimized(newMinimized);
+    localStorage.setItem('sidebar-minimized', String(newMinimized));
+  };
 
   useEffect(() => {
     // Load notes and folders from local DB instantly
@@ -450,8 +467,25 @@ export function SidebarClient() {
     );
   }
 
+  // If minimized, show only expand button
+  if (isMinimized) {
+    return (
+      <div className="flex h-screen w-12 flex-col border-r border-zinc-800 bg-zinc-950 text-zinc-400 transition-all duration-200">
+        <div className="flex flex-col items-center justify-end flex-1 p-2">
+          <button
+            onClick={toggleMinimize}
+            className="flex items-center justify-center rounded p-2 hover:bg-zinc-900 hover:text-zinc-100"
+            title="Expand sidebar"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex h-screen w-64 flex-col border-r border-zinc-800 bg-zinc-950 text-zinc-400">
+    <div className="flex h-screen w-64 flex-col border-r border-zinc-800 bg-zinc-950 text-zinc-400 transition-all duration-200">
       <div className="flex items-center justify-between p-4">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-zinc-100">My Vault</span>
@@ -553,9 +587,9 @@ export function SidebarClient() {
                     onDragEnd={handleDragEnd}
                     className="cursor-move"
                   >
-                    <Link
-                      href={`/note/${note.id}`}
-                      className={`flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-900 hover:text-zinc-100 ${
+                    <button
+                      onClick={() => openTab(note.id, note.title)}
+                      className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-900 hover:text-zinc-100 ${
                         isActive ? 'bg-zinc-900 text-zinc-100' : ''
                       }`}
                     >
@@ -563,7 +597,7 @@ export function SidebarClient() {
                       <span className="truncate">
                         {note.title || 'Untitled'}
                       </span>
-                    </Link>
+                    </button>
                   </div>
                 );
               })}
@@ -611,9 +645,9 @@ export function SidebarClient() {
                               onDragEnd={handleDragEnd}
                               className="cursor-move"
                             >
-                              <Link
-                                href={`/note/${note.id}`}
-                                className={`flex items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-900 hover:text-zinc-100 ${
+                              <button
+                                onClick={() => openTab(note.id, note.title)}
+                                className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-900 hover:text-zinc-100 ${
                                   isActive ? 'bg-zinc-900 text-zinc-100' : ''
                                 }`}
                               >
@@ -621,7 +655,7 @@ export function SidebarClient() {
                                 <span className="truncate">
                                   {note.title || 'Untitled'}
                                 </span>
-                              </Link>
+                              </button>
                             </div>
                           );
                         })}
@@ -645,15 +679,24 @@ export function SidebarClient() {
       </nav>
 
       <div className="border-t border-zinc-800 p-2">
-        <Link
-          href="/settings"
-          className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-900 hover:text-zinc-100 ${
-            pathname === '/settings' ? 'bg-zinc-900 text-zinc-100' : ''
-          }`}
-        >
-          <Settings size={16} />
-          <span>Settings</span>
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href="/settings"
+            className={`flex flex-1 items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-zinc-900 hover:text-zinc-100 ${
+              pathname === '/settings' ? 'bg-zinc-900 text-zinc-100' : ''
+            }`}
+          >
+            <Settings size={16} />
+            <span>Settings</span>
+          </Link>
+          <button
+            onClick={toggleMinimize}
+            className="flex items-center justify-center rounded p-1.5 hover:bg-zinc-900 hover:text-zinc-100"
+            title="Minimize sidebar"
+          >
+            <ChevronLeft size={16} />
+          </button>
+        </div>
       </div>
     </div>
   );
