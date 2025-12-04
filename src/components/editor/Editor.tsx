@@ -5,7 +5,7 @@ import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { LanguageSupport } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { Extension } from '@codemirror/state';
-import { githubDark } from '@uiw/codemirror-theme-github';
+import { githubLight } from '@uiw/codemirror-theme-github';
 import CodeMirror from '@uiw/react-codemirror';
 import { useCallback, useMemo } from 'react';
 
@@ -44,11 +44,11 @@ export function Editor({
   );
 
   return (
-    <div className="h-full w-full overflow-hidden bg-[#0d1117]">
+    <div className="h-full w-full overflow-hidden bg-[var(--bg-primary)]">
       <CodeMirror
         value={initialContent}
         height="100%"
-        theme={githubDark}
+        theme={githubLight}
         extensions={extensions}
         onChange={handleChange}
         className="h-full text-base"

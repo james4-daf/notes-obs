@@ -149,7 +149,7 @@ export default function NotePageClientWrapper({ noteId }: { noteId: string }) {
   // Prevent hydration mismatch by not rendering until mounted
   if (!mounted) {
     return (
-      <div className="flex h-full items-center justify-center text-zinc-500">
+      <div className="flex h-full items-center justify-center text-[var(--text-tertiary)] bg-[var(--bg-primary)]">
         <div className="text-center">
           <p>Loading...</p>
         </div>
@@ -162,7 +162,7 @@ export default function NotePageClientWrapper({ noteId }: { noteId: string }) {
   // In practice, this should be imperceptible
   if (!note) {
     return (
-      <div className="flex h-full items-center justify-center text-zinc-500">
+      <div className="flex h-full items-center justify-center text-[var(--text-tertiary)] bg-[var(--bg-primary)]">
         <div className="text-center">
           <p>Loading...</p>
         </div>

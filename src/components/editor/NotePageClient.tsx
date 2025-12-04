@@ -239,22 +239,22 @@ export default function NotePageClient({ note }: NotePageClientProps) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#0d1117]">
-      <div className="border-b border-zinc-800 px-8 py-4">
-        <div className="flex items-center gap-4">
+    <div className="flex h-full flex-col bg-[var(--bg-primary)]">
+      <div className="border-b border-[var(--border-primary)] px-4 md:px-8 py-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
           <input
             ref={titleInputRef}
             type="text"
             value={title}
             onChange={handleTitleChange}
             placeholder="Note title"
-            className="flex-1 bg-transparent text-2xl font-bold text-zinc-100 placeholder:text-zinc-600 focus:outline-none"
+            className="flex-1 bg-transparent text-xl md:text-2xl font-bold text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <select
               value={folderId || ''}
               onChange={(e) => handleFolderChange(e.target.value || null)}
-              className="rounded bg-zinc-900 px-3 py-1 text-sm text-zinc-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="rounded bg-[var(--bg-tertiary)] border border-[var(--border-primary)] px-2 md:px-3 py-1 text-xs md:text-sm text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--border-focus)]"
             >
               <option value="">No folder</option>
               {folders.map((folder) => (
@@ -263,13 +263,13 @@ export default function NotePageClient({ note }: NotePageClientProps) {
                 </option>
               ))}
             </select>
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-[var(--text-tertiary)] whitespace-nowrap">
               {isSaving ? 'Saving...' : 'Saved'}
             </span>
             <button
               onClick={handleDelete}
               disabled={isDeleting}
-              className="rounded p-2 text-zinc-400 hover:bg-zinc-800 hover:text-red-400 disabled:opacity-50"
+              className="rounded p-2 text-[var(--text-tertiary)] hover:bg-[var(--error-bg)] hover:text-[var(--error-text)] disabled:opacity-50"
               title="Delete note"
             >
               <Trash2 size={18} />

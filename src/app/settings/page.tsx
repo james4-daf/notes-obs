@@ -23,42 +23,42 @@ export default async function SettingsPage({
 
   return (
     <AppShell>
-      <div className="flex h-full flex-col bg-[#0d1117]">
-        <div className="border-b border-zinc-800 px-8 py-6">
-          <h1 className="text-3xl font-bold text-zinc-100">Settings</h1>
+      <div className="flex h-full flex-col bg-[var(--bg-primary)]">
+        <div className="border-b border-[var(--border-primary)] px-8 py-6">
+          <h1 className="text-3xl font-bold text-[var(--text-primary)]">Settings</h1>
         </div>
 
         <div className="flex-1 overflow-y-auto px-8 py-6">
           <div className="mx-auto max-w-2xl">
             {error && (
-              <div className="mb-4 rounded border border-red-500/50 bg-red-900/20 px-4 py-3 text-sm text-red-400">
+              <div className="mb-4 rounded border border-[var(--error-border)] bg-[var(--error-bg)] px-4 py-3 text-sm text-[var(--error-text)]">
                 {error}
               </div>
             )}
 
             <div className="space-y-6">
-              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-6">
-                <h2 className="mb-4 text-lg font-semibold text-zinc-100">
+              <div className="rounded-lg border border-[var(--border-primary)] bg-[var(--bg-tertiary)] p-6">
+                <h2 className="mb-4 text-lg font-semibold text-[var(--text-primary)]">
                   Account
                 </h2>
                 <div className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-zinc-400">
+                    <label className="mb-1 block text-sm font-medium text-[var(--text-tertiary)]">
                       Email
                     </label>
-                    <div className="text-zinc-300">{user.email}</div>
+                    <div className="text-[var(--text-primary)]">{user.email}</div>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-6">
-                <h2 className="mb-4 text-lg font-semibold text-zinc-100">
+              <div className="rounded-lg border border-[var(--border-primary)] bg-[var(--bg-tertiary)] p-6">
+                <h2 className="mb-4 text-lg font-semibold text-[var(--text-primary)]">
                   Actions
                 </h2>
                 <form action={logout}>
                   <button
                     type="submit"
-                    className="flex items-center gap-2 rounded bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700"
+                    className="flex items-center gap-2 rounded bg-[var(--error-indicator)] px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
                   >
                     <LogOut size={16} />
                     Log out

@@ -29,14 +29,6 @@ export const metadata: Metadata = {
     icon: "/favicon.ico",
     apple: "/icon-192.png",
   },
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
-    viewportFit: "cover",
-  },
-  themeColor: "#0d1117",
   other: {
     "application-name": "Obsidian Clone",
     "apple-mobile-web-app-capable": "yes",
@@ -44,6 +36,15 @@ export const metadata: Metadata = {
     "apple-mobile-web-app-title": "Obsidian Clone",
     "mobile-web-app-capable": "yes",
   },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
